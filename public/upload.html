@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload de fichiers</title>
+</head>
+<body>
+  <h1>Upload de fichiers</h1>
+
+  <form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" name="file" required />
+    <button type="submit">Uploader</button>
+  </form>
+
+  <div id="message"></div>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const messageDiv = document.getElementById('message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+
+      // Récupère le token JWT stocké après login
+      let token = localStorage.getItem('token');
+
+      if (!token) {
+        // Si pas de token, faire login automatique (exemple)
+        const loginRes = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'secretariat@erp.com', password: 'test123' })
+        });
+        const loginData = await loginRes.json();
+        if (!loginData.success) {
+          messageDiv.innerText = 'Erreur login automatique : ' + loginData.message;
+          return;
+        }
+        token = loginData.token;
+        localStorage.setItem('token', token);
+      }
+
+      try {
+        const res = await fetch('/api/documents/upload', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          messageDiv.innerText = `✅ Upload réussi : ${data.file.filename}`;
+        } else {
+          messageDiv.innerText = `❌ Erreur upload : ${data.message}`;
+        }
+      } catch (err) {
+        messageDiv.innerText = `❌ Erreur réseau : ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
+

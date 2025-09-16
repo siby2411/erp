@@ -1,0 +1,89 @@
+CAHIER CHARGE ERP
+
+merci de proceder de la meme facon pour la gestion des devis avec insertion de plusieurs produits pour un client dans base de donnees merci d'utiiiser devis html route devis js et devis js comme modele  que pour le 
+Formulaire commande front end js et le back end en inserant plusieurs produits pour une seule commande vous devriez comme effectue avec crratiion table  detail devis  creer tzble detail commande prenez comme modele reussi la gestion des devis
+
+
+Pour la gestion des uploads il faut creer un menu deroulant choix du service ou on upload le fichier exemple marketing ou logistique finance commercial a partir de l'interface dashboard secretariat de sorte que chaque service puisse avoir son dossier personnel envisager de crer ces repertoires aussi que employe pour chaque service doit pouvoir lire et uploader je vous secretaire se connecte a son interface prevoyez pout le secretariat un formulaire de planning des rendez vous reunions seminaires suivez des visites clients . Je vous examole upload qui marche de facon simple qu'on peut etendre en aoutant option service et en uploadant dans le dossier concerne 
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Upload de fichiers</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+input, button { margin: 5px 0; padding: 8px; }
+h1 { color: #333; }
+#uploadedFiles { margin-top: 15px; }
+</style>
+</head>
+<body>
+<h1>Upload de fichiers</h1>
+
+<form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" name="file" required>
+    <button type="submit">Uploader</button>
+</form>
+
+<div id="uploadedFiles"></div>
+
+<script>
+const form = document.getElementById('uploadForm');
+const uploadedDiv = document.getElementById('uploadedFiles');
+
+form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const res = await fetch('/api/uploads', {
+        method: 'POST',
+        body: formData
+    });
+    const result = await res.json();
+    if (res.ok) {
+        uploadedDiv.innerHTML = `<p>Fichier uploadé: <a href="/uploads/${result.file}" target="_blank">${result.file}</a></p>`;
+    } else {
+        uploadedDiv.textContent = `Erreur: ${result.error}`;
+    }
+    form.reset();
+});
+</script>
+</body>
+</html>
+
+const express = require('express');
+const router = express.Router();
+const multer = require('multer');
+const path = require('path');
+
+// Stockage des fichiers
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, 'uploads/');
+    },
+    filename: function (req, file, cb) {
+        cb(null, Date.now() + path.extname(file.originalname));
+    }
+});
+const upload = multer({ storage });
+
+// Upload d’un fichier
+router.post('/', upload.single('file'), (req, res) => {
+    if (!req.file) return res.status(400).json({ error: 'Aucun fichier uploadé' });
+    res.json({ message: 'Fichier uploadé avec succès', file: req.file.filename });
+});
+
+module.exports = router;
+
+
+
+Merci d 'imolementer les modules modifier et suppromer produit
+
+Merci d'integre le formulaire client et back end client
+
+
+
+Merci d'impelementer le suivi du stock pour xhaque connaitre l'etat du stock reel doit implementer la logique pour chaque commande tout produit commande diminue le stock et tout produit approvisionne augmente le stock envisager table appro detail appro et ajouter colonne stock reel dans table produit 
+
+Envisager ajout formulaire appro et back en integrant l'ajout au stock

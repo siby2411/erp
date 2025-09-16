@@ -1,0 +1,29 @@
+<form id="okrForm">
+  <input id="titre" required placeholder="Titre objectif" />
+  <textarea id="description"></textarea>
+  <input id="valeur_cible" type="number" step="0.01" />
+  <input id="departement" placeholder="Département" />
+  <input id="date_debut" type="date" />
+  <input id="date_fin" type="date" />
+  <button>Create</button>
+</form>
+
+<script>
+document.getElementById('okrForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = {
+    titre: document.getElementById('titre').value,
+    description: document.getElementById('description').value,
+    valeur_cible: parseFloat(document.getElementById('valeur_cible').value || 0),
+    departement: document.getElementById('departement').value,
+    date_debut: document.getElementById('date_debut').value,
+    date_fin: document.getElementById('date_fin').value
+  };
+  const res = await fetch('/api/objectifs', {
+    method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+  });
+  if (res.ok) alert('Objectif créé');
+  else alert('Erreur');
+});
+</script>
+

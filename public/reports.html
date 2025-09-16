@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Génération Rapports</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h2>📊 Génération de Rapports</h2>
+  <form id="reportForm">
+    <label for="type">Type de rapport :</label>
+    <select id="type" name="type" required>
+      <option value="ventes">Ventes</option>
+      <option value="finance">Finance</option>
+      <option value="stock">Stock</option>
+    </select>
+
+    <label for="periode">Période :</label>
+    <select id="periode" name="periode" required>
+      <option value="mensuel">Mensuel</option>
+      <option value="annuel">Annuel</option>
+    </select>
+
+    <button type="submit">Générer</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script src="js/reports.js"></script>
+</body>
+</html>
+

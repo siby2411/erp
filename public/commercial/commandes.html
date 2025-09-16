@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Créer une Commande</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+
+<h2>Créer une Commande</h2>
+
+<form id="commandeForm" class="mb-5">
+  <!-- Sélection client -->
+  <div class="mb-3">
+    <label for="client_id" class="form-label">Client</label>
+    <select id="client_id" class="form-select" required>
+      <option value="">-- Sélectionner un client --</option>
+    </select>
+  </div>
+
+  <!-- Date d'envoi -->
+  <div class="mb-3">
+    <label for="date_envoi" class="form-label">Date d'envoi</label>
+    <input type="date" id="date_envoi" class="form-control" required>
+  </div>
+
+  <!-- Tableau produits -->
+  <h5>Produits</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Quantité</th>
+        <th>Prix Unitaire</th>
+        <th>Montant</th>
+      </tr>
+    </thead>
+    <tbody id="produitsBody"></tbody>
+  </table>
+
+  <!-- Montant total -->
+  <div class="mb-3">
+    <label for="montant_total" class="form-label">Montant total</label>
+    <input type="number" id="montant_total" class="form-control" readonly>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Créer la commande</button>
+</form>
+
+<h3>Liste des Commandes</h3>
+<table class="table table-striped" id="commandeTable">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Client</th>
+      <th>Date d'envoi</th>
+      <th>Montant Total</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const clientSelect = document.getElementById("client_id");
+  const tbody = document.getElementById("produitsBody");
+
+  // Charger clients
+  fetch("/api/clients")
+    .then(res => res.json())
+    .then(clients => {
+      clients.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.nom;
+        clientSelect.appendChild(opt);
+      });
+    });
+
+  // Charger produits et générer 10 lignes fixes
+  fetch("/api/produits")
+    .then(res => res.json())
+    .then(produits => {
+      for (let i = 0; i < 10; i++) {
+        const tr = document.createElement("tr");
+
+        // Produit
+        const tdProduit = document.createElement("td");
+        const selectProduit = document.createElement("select");
+        selectProduit.className = "form-select";
+        selectProduit.id = `produit_${i}`;
+        selectProduit.innerHTML = `<option value="">-- Choisir --</option>` +
+          produits.map(p => `<option value="${p.id}" data-prix="${p.prix_unitaire}">${p.nom}</option>`).join('');
+        tdProduit.appendChild(selectProduit);
+        tr.appendChild(tdProduit);
+
+        // Quantité
+        const tdQuantite = document.createElement("td");
+        const inputQuantite = document.createElement("input");
+        inputQuantite.type = "number";
+        inputQuantite.min = "1";
+        inputQuantite.value = "1";
+        inputQuantite.className = "form-control";
+        inputQuantite.id = `quantite_${i}`;
+        tdQuantite.appendChild(inputQuantite);
+        tr.appendChild(tdQuantite);
+
+        // Prix
+        const tdPrix = document.createElement("td");
+        const inputPrix = document.createElement("input");
+        inputPrix.type = "text";
+        inputPrix.readOnly = true;
+        inputPrix.className = "form-control";
+        inputPrix.id = `prix_${i}`;
+        tdPrix.appendChild(inputPrix);
+        tr.appendChild(tdPrix);
+
+        // Montant
+        const tdMontant = document.createElement("td");
+        const inputMontant = document.createElement("input");
+        inputMontant.type = "text";
+        inputMontant.readOnly = true;
+        inputMontant.className = "form-control";
+        inputMontant.id = `montant_${i}`;
+        tdMontant.appendChild(inputMontant);
+        tr.appendChild(tdMontant);
+
+        tbody.appendChild(tr);
+
+        // Mise à jour prix/ montant
+        selectProduit.addEventListener("change", () => updateLigne(i));
+        inputQuantite.addEventListener("input", () => updateLigne(i));
+      }
+    });
+
+  function updateLigne(i) {
+    const select = document.getElementById(`produit_${i}`);
+    const quantite = parseFloat(document.getElementById(`quantite_${i}`).value || 0);
+    const prix = parseFloat(select.selectedOptions[0]?.dataset?.prix || 0);
+
+    document.getElementById(`prix_${i}`).value = prix.toFixed(2);
+    document.getElementById(`montant_${i}`).value = (prix * quantite).toFixed(2);
+
+    updateMontantTotal();
+  }
+
+  function updateMontantTotal() {
+    let total = 0;
+    for (let i = 0; i < 10; i++) {
+      total += parseFloat(document.getElementById(`montant_${i}`).value || 0);
+    }
+    document.getElementById("montant_total").value = total.toFixed(2);
+  }
+
+  // Soumission formulaire
+  document.getElementById("commandeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const client_id = clientSelect.value;
+    const date_envoi = document.getElementById("date_envoi").value;
+
+    const lignes = [];
+    for (let i = 0; i < 10; i++) {
+      const produit_id = document.getElementById(`produit_${i}`).value;
+      const quantite = parseFloat(document.getElementById(`quantite_${i}`).value || 0);
+      const prix_unitaire = parseFloat(document.getElementById(`prix_${i}`).value || 0);
+      if (produit_id && quantite > 0) {
+        lignes.push({ produit_id, quantite, prix_unitaire });
+      }
+    }
+
+    if (!client_id || !date_envoi || lignes.length === 0) {
+      alert("Veuillez compléter le client, la date et au moins un produit.");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/commandes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ client_id, date_envoi, lignes })
+      });
+      const data = await res.json();
+      alert(`Commande créée avec succès (ID: ${data.id})`);
+      loadCommandes();
+    } catch (err) {
+      console.error("Erreur création commande :", err);
+      alert("Erreur création commande");
+    }
+  });
+
+  // Charger commandes
+  async function loadCommandes() {
+    try {
+      const res = await fetch("/api/commandes");
+      const commandes = await res.json();
+      const tbody = document.querySelector("#commandeTable tbody");
+      tbody.innerHTML = commandes.map(c => `
+        <tr>
+          <td>${c.id}</td>
+          <td>${c.client_nom}</td>
+          <td>${new Date(c.date_envoi).toLocaleDateString()}</td>
+          <td>${c.montant_total.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    } catch (err) {
+      console.error("Erreur chargement commandes :", err);
+    }
+  }
+
+  loadCommandes();
+});
+</script>
+</body>
+</html>
+

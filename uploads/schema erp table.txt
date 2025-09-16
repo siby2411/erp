@@ -1,0 +1,30 @@
+                     List of relations
+ Schema |             Name             |   Type   |  Owner
+--------+------------------------------+----------+----------
+ public | approvisionnements           | table    | postgres
+ public | approvisionnements_id_seq    | sequence | postgres
+ public | budgets                      | table    | postgres
+ public | budgets_id_seq               | sequence | postgres
+ public | campagnes                    | table    | postgres
+ public | campagnes_id_seq             | sequence | postgres
+ public | clients                      | table    | postgres
+ public | clients_id_seq               | sequence | postgres
+ public | commandes                    | table    | postgres
+ public | commandes_id_seq             | sequence | postgres
+ public | commandes_jour               | view     | postgres
+ public | commandes_mois               | view     | postgres
+ public | comptes                      | table    | postgres
+ public | comptes_id_seq               | sequence | postgres
+ public | declarations_fiscales        | table    | postgres
+ public | declarations_fiscales_id_seq | sequence | postgres
+ public | devis                        | table    | postgres
+ public | devis_id_seq                 | sequence | postgres
+ public | devis_lignes                 | table    | postgres
+ public | devis_lignes_id_seq          | sequence | postgres
+ public | documents                    | table    | postgres
+ public | documents_id_seq             | sequence | postgres
+ public | etat_stock                   | view     | postgres
+ public | fournisseurs                 | table    | postgres
+ public | fournisseurs_id_seq          | sequence | postgres
+ public | journal_comptable            | table    | postgres
+: 

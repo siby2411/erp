@@ -1,0 +1,36 @@
+app.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const result = await pool.query(
+      'SELECT u.id, u.nom, u.password_hash, r.nom_role FROM utilisateurs u JOIN roles r ON u.primary_role_id = r.id WHERE email=$1',
+      [email]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: 'Email invalide' });
+    }
+
+    const user = result.rows[0];
+    const validPassword = await bcrypt.compare(password, user.password_hash);
+
+    if (!validPassword) {
+      return res.status(401).json({ error: 'Mot de passe invalide' });
+    }
+
+    // 🔥 Redirection selon le rôle
+    let redirectUrl = '/dashboard.html';
+    if (user.nom_role === 'commercial') redirectUrl = '/commercial-dashboard.html';
+    if (user.nom_role === 'finance') redirectUrl = '/finance-dashboard.html';
+    if (user.nom_role === 'logistique') redirectUrl = '/logistique-dashboard.html';
+    if (user.nom_role === 'marketing') redirectUrl = '/marketing-dashboard.html';
+    if (user.nom_role === 'secretariat') redirectUrl = '/secretariat-dashboard.html';
+    if (user.nom_role === 'admin') redirectUrl = '/dashboard.html';
+
+    res.json({ success: true, redirectUrl });
+  } catch (err) {
+    console.error('Erreur login:', err);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+

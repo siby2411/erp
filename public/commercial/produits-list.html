@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des Produits</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <!-- Bandeau ERP -->
+  <nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">ERP - Liste Produits</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2 class="mb-4">Produits enregistrés</h2>
+
+    <table class="table table-striped table-bordered" id="produitsTable">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>Code</th>
+          <th>Nom</th>
+          <th>Description</th>
+          <th>Prix Unitaire</th>
+          <th>Stock</th>
+          <th>Créé le</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <a href="produits.html" class="btn btn-primary">➕ Ajouter un produit</a>
+  </div>
+
+  <script>
+    async function chargerProduits() {
+      try {
+        const res = await fetch("/api/produits");
+        const produits = await res.json();
+
+        const tbody = document.querySelector("#produitsTable tbody");
+        tbody.innerHTML = "";
+
+        produits.forEach(p => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${p.id}</td>
+            <td>${p.code}</td>
+            <td>${p.nom}</td>
+            <td>${p.description || ""}</td>
+            <td>${p.prix_unitaire}</td>
+            <td>${p.stock_disponible}</td>
+            <td>${new Date(p.created_at).toLocaleString()}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Erreur chargement produits:", err);
+      }
+    }
+
+    window.onload = chargerProduits;
+  </script>
+</body>
+</html>
+
